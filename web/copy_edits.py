@@ -232,11 +232,11 @@ PLAN = [
      ["Six runs on the test reports, ranked by macro-F1 because it gives all eight causes equal weight, so rare causes count as much as common ones.",
       "The glowing bar is the winner: frozen BERT with mean pooling at 0.553 macro-F1 and 60.3 percent accuracy. Be honest that the top three are within 0.022 and each is a single run.",
       "The hatched bars use synthetic data. They did not clearly help: they lowered the macro-F1 of the BiLSTM and of BERT."]),
-    ("sakina", 55, "Follow-up: train the last layer",
-     ["After these results, our professor asked us to also train the encoder layer right below the classification head, and to check whether accuracy, precision, recall or macro-F1 improve.",
+    ("sakina", 55, "Train the last layer",
+     ["Next, we also trained the encoder layer right below the classification head, to check whether accuracy, precision, recall or macro-F1 improve.",
       "So layers 1 to 11 stay frozen and layer 12 learns together with the head: about 7.1 million trained weights instead of 6,152. Layer 12 gets a small learning rate, 2e-5, so it adapts without forgetting what BERT knows.",
       "Point at the pairs: every score goes up in both experiments. Macro-F1 rises by 7.5 points with class weights and 8.8 points with synthetic reports. The frozen bars here are a rerun with the same code and seeds, so the only difference is which weights train."]),
-    ("sakina", 45, "Follow-up: is it luck?",
+    ("sakina", 45, "Is it luck?",
      ["A single run can be lucky, so we repeated both versions with three random seeds.",
       "Point at 6 out of 6: training the last layer won every time, and its weakest run still beats frozen BERT's best run. The gap, 7 to 9 points, is far bigger than the run-to-run spread of 1 to 2 points.",
       "The lesson: letting the top of BERT adapt to pipeline language helps, even with only 2,130 training reports. Training loss fell close to zero in Experiment 2, so it does overfit, which is why we keep early stopping and the small learning rate."]),
@@ -301,7 +301,7 @@ def summary_slide() -> str:
     <div class="wcard"><h3>It wins on rare causes</h3>{c2}<span class="cap">F1 on the two rarest causes</span></div>
     <div class="wcard"><h3>How we pool matters most</h3>{c3}<span class="cap">BERT macro-F1: [CLS] token vs mean pooling</span></div>
   </div>
-  <p class="endnote">One run per model on 458 test reports; the BERT last-layer follow-up used three seeds. Data: U.S. DOT PHMSA. Photos: Wikimedia Commons and NTSB; credits in the repository.</p>
+  <p class="endnote">One run per model on 458 test reports; the BERT last-layer runs used three seeds. Data: U.S. DOT PHMSA. Photos: Wikimedia Commons and NTSB; credits in the repository.</p>
 </section>"""
 
 
@@ -357,7 +357,7 @@ def exp_slides() -> dict[str, str]:
 
 
 def follow_slides() -> dict[str, str]:
-    """Follow-up experiment: train BERT's last encoder layer (layer 12) as well as the head, over three seeds.
+    """Last-layer experiment: train BERT's last encoder layer (layer 12) as well as the head, over three seeds.
 
     Numbers come from sakina/results_seeds/ (sakina/scripts/run_seeds.py). The frozen runs there are a rerun of
     frozen BERT with the same code and seeds, so both bars in each pair differ only in which weights train.
@@ -391,7 +391,7 @@ def follow_slides() -> dict[str, str]:
     legend = '<span class="cap"><i class="key"></i>frozen BERT &nbsp; <i class="key uf"></i>last layer trained · mean of 3 seeds</span>'
 
     ft = f"""<section class="slide s-exp s-follow" id="ft">
-  <p class="eyebrow"><b>4 · The results</b><i></i>Follow-up: train BERT's last layer</p>
+  <p class="eyebrow"><b>4 · The results</b><i></i>Training BERT's last layer</p>
   <h2>Training BERT's last layer <em>raised every score</em></h2>
   <div class="body xgrid">
     <div class="xcard"><h3>Test scores, frozen vs last layer trained</h3><div class="xbars">{"".join(rows)}</div>{legend}</div>
@@ -420,7 +420,7 @@ def follow_slides() -> dict[str, str]:
     fa = [m("frozen", s, "experiment_a")["macro_f1"] for s in seeds]
     ua = [m("last_layer", s, "experiment_a")["macro_f1"] for s in seeds]
     fs = f"""<section class="slide s-exp s-follow" id="fs">
-  <p class="eyebrow"><b>4 · The results</b><i></i>Follow-up: is it luck?</p>
+  <p class="eyebrow"><b>4 · The results</b><i></i>Is it luck?</p>
   <h2>The gain held on <em>every seed</em> we tried</h2>
   <div class="body xgrid">
     <div class="xcard"><h3>Macro-F1 per run (value = gain)</h3><div class="xbars">{"".join(srows)}</div>
