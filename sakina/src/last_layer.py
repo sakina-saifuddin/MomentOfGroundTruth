@@ -28,15 +28,26 @@ def _layer_mask(config, hidden: torch.Tensor, attention_mask: torch.Tensor):
 
 
 class LastLayerClassifier(nn.Module):
-    """Trainable BERT layer 12 + attention-masked mean pooling + linear head."""
+    """BERT layer 12 + attention-masked mean pooling + linear head.
 
-    def __init__(self, bert: BertModel, num_labels: int = 8) -> None:
+    ``train_layer=False`` keeps layer 12 frozen (and dropout off), which is exactly the frozen-BERT
+    mean-pooling baseline: only the 6,152-parameter head learns.
+    """
+
+    def __init__(self, bert: BertModel, num_labels: int = 8, train_layer: bool = True) -> None:
         super().__init__()
         self.config = bert.config
+        self.train_layer = train_layer
         self.layer = copy.deepcopy(bert.encoder.layer[-1])
         for parameter in self.layer.parameters():
-            parameter.requires_grad = True
+            parameter.requires_grad = train_layer
         self.classifier = nn.Linear(int(bert.config.hidden_size), num_labels)
+
+    def train(self, mode: bool = True) -> "LastLayerClassifier":
+        super().train(mode)
+        if not self.train_layer:
+            self.layer.eval()
+        return self
 
     def forward(self, hidden: torch.Tensor, attention_mask: torch.Tensor) -> torch.Tensor:
         """``hidden`` is the output of layer 11, shape (batch, tokens, 768)."""

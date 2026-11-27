@@ -88,27 +88,41 @@ def predict(model, cache: CachedStates, rows: np.ndarray, batch_size: int) -> np
     return preds
 
 
-def run(key: str, bert, cache: CachedStates, rows: dict, labels: dict, label_names: list[str]) -> dict:
+def run(
+    key: str,
+    bert,
+    cache: CachedStates,
+    rows: dict,
+    labels: dict,
+    label_names: list[str],
+    seed: int | None = None,
+    out_dir: Path | None = None,
+    train_layer: bool = True,
+) -> dict:
     exp = EXPERIMENTS[key]
-    set_seed(CONFIG["seed"])
-    model = LastLayerClassifier(bert, CONFIG["num_labels"]).to(DEVICE)
+    seed = CONFIG["seed"] if seed is None else seed
+    out_dir = RESULTS / exp["name"] if out_dir is None else out_dir
+    set_seed(seed)
+    model = LastLayerClassifier(bert, CONFIG["num_labels"], train_layer=train_layer).to(DEVICE)
     weight = None
     if exp["class_weights"]:
         w = json.loads((DATA / "processed" / "class_weights_train.json").read_text(encoding="utf-8"))
         weight = torch.tensor(w["ordered_by_label"], dtype=torch.float32, device=DEVICE)
     loss_fn = nn.CrossEntropyLoss(weight=weight)
-    optimizer = torch.optim.AdamW(
-        [
-            {"params": model.layer.parameters(), "lr": CONFIG["layer_lr"]},
-            {"params": model.classifier.parameters(), "lr": CONFIG["head_lr"]},
-        ]
-    )
+    groups = [{"params": model.classifier.parameters(), "lr": CONFIG["head_lr"]}]
+    if train_layer:
+        groups.insert(0, {"params": model.layer.parameters(), "lr": CONFIG["layer_lr"]})
+    optimizer = torch.optim.AdamW(groups)
     train_rows, y_train = rows["train_" + key], labels["train_" + key]
-    rng = np.random.default_rng(CONFIG["seed"])
+    rng = np.random.default_rng(seed)
     bs = CONFIG["batch_size"]
     best_f1, best_epoch, bad, history = -1.0, 0, 0, []
-    ckpt = CACHE.parent / f"best_last_layer_{exp['name']}.pt"
-    print(f"\n=== {exp['name']}: {model.count_trainable_params():,} trainable parameters, {len(train_rows)} training rows")
+    mode = "last_layer" if train_layer else "frozen"
+    ckpt = CACHE.parent / f"best_{mode}_seed{seed}_{exp['name']}.pt"
+    print(
+        f"\n=== {exp['name']} | {mode} | seed {seed}: {model.count_trainable_params():,} trainable parameters, "
+        f"{len(train_rows)} training rows"
+    )
 
     for epoch in range(1, CONFIG["epochs"] + 1):
         start = time.time()
@@ -164,11 +178,12 @@ def run(key: str, bert, cache: CachedStates, rows: dict, labels: dict, label_nam
         "best_val_f1": best_f1,
         "best_epoch": best_epoch,
         "trainable_parameters": model.count_trainable_params(),
-        "config": CONFIG,
+        "config": {**CONFIG, "seed": seed, "mode": mode},
         "training_history": history,
     }
-    save_results(results, RESULTS / exp["name"], f"{exp['name']} (last layer unfrozen)")
-    print(f"{exp['name']}: test accuracy {results['accuracy']:.4f}, macro-F1 {results['macro_f1']:.4f}")
+    label = "last layer unfrozen" if train_layer else "frozen BERT"
+    save_results(results, out_dir, f"{exp['name']} ({label}, seed {seed})")
+    print(f"{exp['name']} {mode} seed {seed}: test accuracy {results['accuracy']:.4f}, macro-F1 {results['macro_f1']:.4f}")
     return results
 
 
@@ -224,12 +239,8 @@ def write_comparison() -> None:
     print("\n" + "\n".join(lines))
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--experiment", choices=("a", "b", "both"), default="both")
-    which = ["a", "b"] if parser.parse_args().experiment == "both" else [parser.parse_args().experiment]
-    torch.set_num_threads(max(1, torch.get_num_threads()))
-
+def prepare():
+    """Load data and BERT, build or reuse the layer-11 cache; return what ``run`` needs."""
     label_map = json.loads((DATA / "processed" / "label_map.json").read_text(encoding="utf-8"))
     label_names = [label_map["id2label"][str(i)] for i in range(CONFIG["num_labels"])]
     splits = {
@@ -244,7 +255,15 @@ def main() -> None:
     print(f"Device: {DEVICE}")
     rows = build_cache(splits, tokenizer, bert)
     labels = {name: df["label"].to_numpy(dtype=np.int64) for name, df in splits.items()}
-    cache = CachedStates(CACHE)
+    return bert, CachedStates(CACHE), rows, labels, label_names
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--experiment", choices=("a", "b", "both"), default="both")
+    choice = parser.parse_args().experiment
+    which = ["a", "b"] if choice == "both" else [choice]
+    bert, cache, rows, labels, label_names = prepare()
     for key in which:
         run(key, bert, cache, rows, labels, label_names)
     write_comparison()
