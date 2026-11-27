@@ -1,0 +1,16 @@
+Evaluation report: experiment_b (last layer unfrozen, seed 1)
+
+Accuracy: 0.685590
+Macro-F1: 0.608171
+Micro-F1: 0.685590
+
+Cause                                     Precision     Recall         F1    Support
+-------------------------------------------------------------------------------------
+EQUIPMENT FAILURE                            0.7302     0.7797     0.7541        118
+CORROSION FAILURE                            0.8235     0.8485     0.8358         99
+MATERIAL FAILURE OF PIPE OR WELD             0.6538     0.5965     0.6239         57
+EXCAVATION DAMAGE                            0.8039     0.7455     0.7736         55
+NATURAL FORCE DAMAGE                         0.6667     0.6222     0.6437         45
+OTHER OUTSIDE FORCE DAMAGE                   0.6071     0.5484     0.5763         31
+OTHER INCIDENT CAUSE                         0.2759     0.2857     0.2807         28
+INCORRECT OPERATION                          0.3571     0.4000     0.3774         25

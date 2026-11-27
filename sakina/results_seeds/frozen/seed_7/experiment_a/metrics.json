@@ -1,0 +1,244 @@
+{
+  "accuracy": 0.5698689956331878,
+  "macro_f1": 0.5275327536280053,
+  "micro_f1": 0.5698689956331878,
+  "macro_precision": 0.5520228826732361,
+  "macro_recall": 0.5368314485370109,
+  "per_class": {
+    "EQUIPMENT FAILURE": {
+      "precision": 0.7654320987654321,
+      "recall": 0.5254237288135594,
+      "f1": 0.6231155778894473,
+      "support": 118
+    },
+    "CORROSION FAILURE": {
+      "precision": 0.6504854368932039,
+      "recall": 0.6767676767676768,
+      "f1": 0.6633663366336634,
+      "support": 99
+    },
+    "MATERIAL FAILURE OF PIPE OR WELD": {
+      "precision": 0.39473684210526316,
+      "recall": 0.5263157894736842,
+      "f1": 0.45112781954887216,
+      "support": 57
+    },
+    "EXCAVATION DAMAGE": {
+      "precision": 0.7586206896551724,
+      "recall": 0.8,
+      "f1": 0.7787610619469026,
+      "support": 55
+    },
+    "NATURAL FORCE DAMAGE": {
+      "precision": 0.7058823529411765,
+      "recall": 0.5333333333333333,
+      "f1": 0.6075949367088608,
+      "support": 45
+    },
+    "OTHER OUTSIDE FORCE DAMAGE": {
+      "precision": 0.6,
+      "recall": 0.3870967741935484,
+      "f1": 0.47058823529411764,
+      "support": 31
+    },
+    "OTHER INCIDENT CAUSE": {
+      "precision": 0.3076923076923077,
+      "recall": 0.2857142857142857,
+      "f1": 0.2962962962962963,
+      "support": 28
+    },
+    "INCORRECT OPERATION": {
+      "precision": 0.23333333333333334,
+      "recall": 0.56,
+      "f1": 0.32941176470588235,
+      "support": 25
+    }
+  },
+  "best_val_f1": 0.5676131764415889,
+  "best_epoch": 12,
+  "trainable_parameters": 6152,
+  "config": {
+    "model_name": "bert-base-uncased",
+    "max_length": 512,
+    "batch_size": 16,
+    "head_lr": 0.002,
+    "layer_lr": 2e-05,
+    "epochs": 20,
+    "patience": 5,
+    "seed": 7,
+    "num_labels": 8,
+    "pooling": "mean",
+    "trainable_encoder_layers": "layer 12 (last)",
+    "mode": "frozen"
+  },
+  "training_history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.8356952999679135,
+      "val_macro_f1": 0.34490194550736203
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.521055062276097,
+      "val_macro_f1": 0.47973869960307225
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.3945297615069179,
+      "val_macro_f1": 0.4917484571202409
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.3350969563067798,
+      "val_macro_f1": 0.4814310642929376
+    },
+    {
+      "epoch": 5,
+      "train_loss": 1.2660429821327819,
+      "val_macro_f1": 0.5243104553577586
+    },
+    {
+      "epoch": 6,
+      "train_loss": 1.221452786553074,
+      "val_macro_f1": 0.47020300489199207
+    },
+    {
+      "epoch": 7,
+      "train_loss": 1.2007630034791472,
+      "val_macro_f1": 0.4938385688335768
+    },
+    {
+      "epoch": 8,
+      "train_loss": 1.1455527544021606,
+      "val_macro_f1": 0.5176878116103584
+    },
+    {
+      "epoch": 9,
+      "train_loss": 1.1416742158607698,
+      "val_macro_f1": 0.49560974711917577
+    },
+    {
+      "epoch": 10,
+      "train_loss": 1.1061426245550594,
+      "val_macro_f1": 0.5421504480912382
+    },
+    {
+      "epoch": 11,
+      "train_loss": 1.0926009738948983,
+      "val_macro_f1": 0.5398234217306468
+    },
+    {
+      "epoch": 12,
+      "train_loss": 1.0537057539107095,
+      "val_macro_f1": 0.5676131764415889
+    },
+    {
+      "epoch": 13,
+      "train_loss": 1.0338078067895953,
+      "val_macro_f1": 0.5431501787689427
+    },
+    {
+      "epoch": 14,
+      "train_loss": 1.032699591900821,
+      "val_macro_f1": 0.5266864044347632
+    },
+    {
+      "epoch": 15,
+      "train_loss": 1.0157194094478805,
+      "val_macro_f1": 0.5599426857360543
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.9942802313907605,
+      "val_macro_f1": 0.5400060161498759
+    },
+    {
+      "epoch": 17,
+      "train_loss": 0.9963962806222584,
+      "val_macro_f1": 0.5397063708206817
+    }
+  ],
+  "confusion_matrix": [
+    [
+      62,
+      11,
+      8,
+      1,
+      1,
+      0,
+      5,
+      30
+    ],
+    [
+      0,
+      67,
+      18,
+      3,
+      4,
+      3,
+      2,
+      2
+    ],
+    [
+      6,
+      12,
+      30,
+      2,
+      3,
+      1,
+      2,
+      1
+    ],
+    [
+      0,
+      2,
+      4,
+      44,
+      0,
+      3,
+      1,
+      1
+    ],
+    [
+      2,
+      2,
+      6,
+      2,
+      24,
+      1,
+      3,
+      5
+    ],
+    [
+      2,
+      6,
+      1,
+      3,
+      2,
+      12,
+      3,
+      2
+    ],
+    [
+      3,
+      3,
+      7,
+      2,
+      0,
+      0,
+      8,
+      5
+    ],
+    [
+      6,
+      0,
+      2,
+      1,
+      0,
+      0,
+      2,
+      14
+    ]
+  ],
+  "experiment_name": "experiment_a (frozen BERT, seed 7)"
+}

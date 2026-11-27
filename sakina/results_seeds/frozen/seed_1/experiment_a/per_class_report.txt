@@ -1,0 +1,16 @@
+Evaluation report: experiment_a (frozen BERT, seed 1)
+
+Accuracy: 0.574236
+Macro-F1: 0.534960
+Micro-F1: 0.574236
+
+Cause                                     Precision     Recall         F1    Support
+-------------------------------------------------------------------------------------
+EQUIPMENT FAILURE                            0.7419     0.5847     0.6540        118
+CORROSION FAILURE                            0.6632     0.6364     0.6495         99
+MATERIAL FAILURE OF PIPE OR WELD             0.3896     0.5263     0.4478         57
+EXCAVATION DAMAGE                            0.8333     0.7273     0.7767         55
+NATURAL FORCE DAMAGE                         0.8077     0.4667     0.5915         45
+OTHER OUTSIDE FORCE DAMAGE                   0.4634     0.6129     0.5278         31
+OTHER INCIDENT CAUSE                         0.2857     0.2857     0.2857         28
+INCORRECT OPERATION                          0.2600     0.5200     0.3467         25

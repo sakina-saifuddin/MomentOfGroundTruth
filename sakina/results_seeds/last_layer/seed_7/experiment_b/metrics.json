@@ -1,0 +1,209 @@
+{
+  "accuracy": 0.6681222707423581,
+  "macro_f1": 0.5815474513332238,
+  "micro_f1": 0.6681222707423581,
+  "macro_precision": 0.5952795157780052,
+  "macro_recall": 0.579836143596395,
+  "per_class": {
+    "EQUIPMENT FAILURE": {
+      "precision": 0.7377049180327869,
+      "recall": 0.7627118644067796,
+      "f1": 0.75,
+      "support": 118
+    },
+    "CORROSION FAILURE": {
+      "precision": 0.8247422680412371,
+      "recall": 0.8080808080808081,
+      "f1": 0.8163265306122449,
+      "support": 99
+    },
+    "MATERIAL FAILURE OF PIPE OR WELD": {
+      "precision": 0.4418604651162791,
+      "recall": 0.6666666666666666,
+      "f1": 0.5314685314685315,
+      "support": 57
+    },
+    "EXCAVATION DAMAGE": {
+      "precision": 0.8076923076923077,
+      "recall": 0.7636363636363637,
+      "f1": 0.7850467289719626,
+      "support": 55
+    },
+    "NATURAL FORCE DAMAGE": {
+      "precision": 0.6842105263157895,
+      "recall": 0.5777777777777777,
+      "f1": 0.6265060240963856,
+      "support": 45
+    },
+    "OTHER OUTSIDE FORCE DAMAGE": {
+      "precision": 0.6538461538461539,
+      "recall": 0.5483870967741935,
+      "f1": 0.5964912280701754,
+      "support": 31
+    },
+    "OTHER INCIDENT CAUSE": {
+      "precision": 0.15384615384615385,
+      "recall": 0.07142857142857142,
+      "f1": 0.0975609756097561,
+      "support": 28
+    },
+    "INCORRECT OPERATION": {
+      "precision": 0.4583333333333333,
+      "recall": 0.44,
+      "f1": 0.4489795918367347,
+      "support": 25
+    }
+  },
+  "best_val_f1": 0.6652835703381687,
+  "best_epoch": 5,
+  "trainable_parameters": 7094024,
+  "config": {
+    "model_name": "bert-base-uncased",
+    "max_length": 512,
+    "batch_size": 16,
+    "head_lr": 0.002,
+    "layer_lr": 2e-05,
+    "epochs": 20,
+    "patience": 5,
+    "seed": 7,
+    "num_labels": 8,
+    "pooling": "mean",
+    "trainable_encoder_layers": "layer 12 (last)",
+    "mode": "last_layer"
+  },
+  "training_history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.4274827862328714,
+      "val_macro_f1": 0.5156596100211208
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.8720796124572985,
+      "val_macro_f1": 0.5411401073518535
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.7178550491507729,
+      "val_macro_f1": 0.583079721690104
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.6277146008208908,
+      "val_macro_f1": 0.6416605969511195
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.5370021332353513,
+      "val_macro_f1": 0.6652835703381687
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.46757539668909304,
+      "val_macro_f1": 0.6313265325480776
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.40262431027158985,
+      "val_macro_f1": 0.6401731026197216
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.33202760172818996,
+      "val_macro_f1": 0.6178574967212567
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.27352807212028585,
+      "val_macro_f1": 0.6159874723722498
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.20043532391304394,
+      "val_macro_f1": 0.6242715063135162
+    }
+  ],
+  "confusion_matrix": [
+    [
+      90,
+      3,
+      11,
+      0,
+      4,
+      0,
+      2,
+      8
+    ],
+    [
+      1,
+      80,
+      10,
+      2,
+      2,
+      1,
+      2,
+      1
+    ],
+    [
+      7,
+      7,
+      38,
+      0,
+      3,
+      1,
+      0,
+      1
+    ],
+    [
+      0,
+      0,
+      4,
+      42,
+      1,
+      6,
+      2,
+      0
+    ],
+    [
+      6,
+      0,
+      10,
+      1,
+      26,
+      0,
+      2,
+      0
+    ],
+    [
+      2,
+      3,
+      2,
+      4,
+      2,
+      17,
+      1,
+      0
+    ],
+    [
+      7,
+      4,
+      9,
+      2,
+      0,
+      1,
+      2,
+      3
+    ],
+    [
+      9,
+      0,
+      2,
+      1,
+      0,
+      0,
+      2,
+      11
+    ]
+  ],
+  "experiment_name": "experiment_b (last layer unfrozen, seed 7)"
+}

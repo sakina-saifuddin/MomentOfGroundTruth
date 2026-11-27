@@ -1,0 +1,199 @@
+{
+  "accuracy": 0.5764192139737991,
+  "macro_f1": 0.5083685550660282,
+  "micro_f1": 0.5764192139737991,
+  "macro_precision": 0.5392408890142004,
+  "macro_recall": 0.49612272922228035,
+  "per_class": {
+    "EQUIPMENT FAILURE": {
+      "precision": 0.6774193548387096,
+      "recall": 0.711864406779661,
+      "f1": 0.6942148760330579,
+      "support": 118
+    },
+    "CORROSION FAILURE": {
+      "precision": 0.5609756097560976,
+      "recall": 0.696969696969697,
+      "f1": 0.6216216216216216,
+      "support": 99
+    },
+    "MATERIAL FAILURE OF PIPE OR WELD": {
+      "precision": 0.4067796610169492,
+      "recall": 0.42105263157894735,
+      "f1": 0.41379310344827586,
+      "support": 57
+    },
+    "EXCAVATION DAMAGE": {
+      "precision": 0.803921568627451,
+      "recall": 0.7454545454545455,
+      "f1": 0.7735849056603774,
+      "support": 55
+    },
+    "NATURAL FORCE DAMAGE": {
+      "precision": 0.782608695652174,
+      "recall": 0.4,
+      "f1": 0.5294117647058824,
+      "support": 45
+    },
+    "OTHER OUTSIDE FORCE DAMAGE": {
+      "precision": 0.5,
+      "recall": 0.41935483870967744,
+      "f1": 0.45614035087719296,
+      "support": 31
+    },
+    "OTHER INCIDENT CAUSE": {
+      "precision": 0.2222222222222222,
+      "recall": 0.21428571428571427,
+      "f1": 0.21818181818181817,
+      "support": 28
+    },
+    "INCORRECT OPERATION": {
+      "precision": 0.36,
+      "recall": 0.36,
+      "f1": 0.36,
+      "support": 25
+    }
+  },
+  "best_val_f1": 0.5399608469048303,
+  "best_epoch": 3,
+  "trainable_parameters": 6152,
+  "config": {
+    "model_name": "bert-base-uncased",
+    "max_length": 512,
+    "batch_size": 16,
+    "head_lr": 0.002,
+    "layer_lr": 2e-05,
+    "epochs": 20,
+    "patience": 5,
+    "seed": 42,
+    "num_labels": 8,
+    "pooling": "mean",
+    "trainable_encoder_layers": "layer 12 (last)",
+    "mode": "frozen"
+  },
+  "training_history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.8163174819498555,
+      "val_macro_f1": 0.3881837696852093
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.512680848887269,
+      "val_macro_f1": 0.4879009584806438
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.4075868302667645,
+      "val_macro_f1": 0.5399608469048303
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.315287552193297,
+      "val_macro_f1": 0.5358145336068837
+    },
+    {
+      "epoch": 5,
+      "train_loss": 1.2756923307275547,
+      "val_macro_f1": 0.5365512852057958
+    },
+    {
+      "epoch": 6,
+      "train_loss": 1.2120659618870193,
+      "val_macro_f1": 0.5098048237731504
+    },
+    {
+      "epoch": 7,
+      "train_loss": 1.1801243233568792,
+      "val_macro_f1": 0.5293881211565687
+    },
+    {
+      "epoch": 8,
+      "train_loss": 1.1417980284758018,
+      "val_macro_f1": 0.5193217718426073
+    }
+  ],
+  "confusion_matrix": [
+    [
+      84,
+      16,
+      5,
+      0,
+      1,
+      0,
+      5,
+      7
+    ],
+    [
+      2,
+      69,
+      16,
+      3,
+      1,
+      3,
+      2,
+      3
+    ],
+    [
+      8,
+      17,
+      24,
+      0,
+      1,
+      3,
+      3,
+      1
+    ],
+    [
+      2,
+      3,
+      3,
+      41,
+      1,
+      3,
+      2,
+      0
+    ],
+    [
+      10,
+      4,
+      5,
+      2,
+      18,
+      1,
+      4,
+      1
+    ],
+    [
+      3,
+      7,
+      0,
+      3,
+      1,
+      13,
+      3,
+      1
+    ],
+    [
+      5,
+      6,
+      5,
+      1,
+      0,
+      2,
+      6,
+      3
+    ],
+    [
+      10,
+      1,
+      1,
+      1,
+      0,
+      1,
+      2,
+      9
+    ]
+  ],
+  "experiment_name": "experiment_a (frozen BERT, seed 42)"
+}
