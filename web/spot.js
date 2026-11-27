@@ -44,6 +44,8 @@ const ENTER={
   s8: ['drop',  false, '.tile',            'jelly'],
   s9: ['track', false, '.pc',              'rise'],
   s10:['slam',  false, '.hrow,.hbar',      'left'],
+  ft: ['zoom',  true,  '.xr',              'left'],
+  fs: ['jelly', false, '.xr',              'wipe'],
   s16:['zoom',  true,  '.wcard',           'jelly']
 };
 function tweenNum(el,ms){

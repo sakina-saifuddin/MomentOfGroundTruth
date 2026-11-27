@@ -134,6 +134,17 @@ EDITS: list[tuple[str, str]] = [
     ("for(let i=0;i<16;i++){const g=new THREE.Group();", "for(let i=0;i<24;i++){const g=new THREE.Group();"),
     ("TARGET 12:00 · LIMIT 13:00", "TARGET 10:00 · LIMIT 15:00"),
 
+    # ---------- one speaker: no teammate names in the speaker map, the script sheet or the model data
+    ("muhammad:{n:'Muhammad',c:'var(--lstm)',role:'BiLSTM + attention'},parva:{n:'Parva',c:'var(--gru)',role:'BiGRU'},", ""),
+    ("sakina:{n:'Sakina',c:'var(--bert)',role:'Frozen BERT'}", "sakina:{n:'Sakina',c:'var(--bert)',role:'Speaker'}"),
+    ("${['sakina','muhammad','parva'].map(", "${['sakina'].map("),
+    ('<div style="--c:var(--text)"><b>${mmss(by.all)}</b>Together</div>', ""),
+    ('<li style="--c:var(--lstm)"><b>Muhammad Murtaza</b><span>BiLSTM + attention</span></li>', ""),
+    ('<li style="--c:var(--gru)"><b>Parva Shah</b><span>BiGRU</span></li>', ""),
+    ("Speaker colour = model colour (Parva ochre, Muhammad teal, Sakina red).", "One colour per model."),
+    ('"who": "Parva"', '"who": ""'),
+    ('"who": "Muhammad"', '"who": ""'),
+
     # ---------- the white theme: the heat maps fade from white to the model colour (yellow, blue, green) instead of from dark
     ("${id==='gru'?'#e3a63a':id==='lstm'?'#5fa8ad':'#e8493f'} ${Math.round(18+a*72)}%, #1c1611)",
      "${id==='gru'?'#f2b705':id==='lstm'?'#1f6fd6':'#1f9d55'} ${Math.round(18+a*72)}%, #ffffff)"),
@@ -156,6 +167,8 @@ EXPLAIN = {
     "s8": "Frozen means we do not change BERT at all. We only train the small layer on top, so there are far fewer numbers to learn.",
     "s9": "Pooling is how the model squeezes a whole report into one set of numbers. The same model scored much higher when it averaged every word.",
     "s10": "A taller bar is a better score. Solid bars are Experiment 1 and striped bars are Experiment 2. The number on top of each bar is its score.",
+    "ft": "Each pair of bars is one score: the soft red bar is frozen BERT, the green bar is BERT with its last layer trained. Longer is better.",
+    "fs": "Each row is one training run with a different random start (seed). The number is how much the green bar beats the red one.",
     "s16": "Green is frozen BERT. In the first chart a shorter bar is better, because it means a smaller drop. In the other two a longer bar is better.",
     "s11": "Each bar is the score for one cause. A longer bar means the model is better at that cause.",
     "s12": "Each row is the true cause and each column is what the model said. A strong colour on the diagonal means it got that cause right.",
@@ -167,43 +180,43 @@ def explain_html(slide_id: str) -> str:
 
 # slide order, as the story is told (ids are the section ids in the deck). The demo slide (s14) is not in the
 # website; the backup slides come after the summary.
-ORDER = ["s1", "s2", "s3", "s4", "s5", "e1", "e2", "s6", "s7", "s8", "s9", "s10", "sv", "sr", "s16", "s11", "s12"]
+ORDER = ["s1", "s2", "s3", "s4", "s5", "e1", "e2", "s6", "s7", "s8", "s9", "s10", "ft", "fs", "sv", "sr", "s16", "s11", "s12"]
 
 # the speaker plan, in the same order: (who, seconds, title, notes). The main talk is about 10 minutes, which
 # leaves five for the audience game and questions inside the 15-minute slot. Backup slides have no time.
 PLAN = [
     ("sakina", 20, "Title",
-     ["Introduce the team: Parva built the BiGRU, Muhammad the BiLSTM with attention, and Sakina the frozen BERT.",
+     ["Introduce the project: we compared three models, a BiGRU, a BiLSTM with attention, and frozen BERT.",
       "Give the plan in one breath: the problem, the data, the three models, the results, and then a short game."]),
     ("sakina", 45, "The problem",
      ["Point at the pulsing numbers: San Bruno in 2010 killed 8 people and Carlsbad in 2000 killed 12.",
       "After every incident the operator files a written report within 30 days, and the cause is described somewhere in that text.",
       "Our question is whether a model can read the report and name the cause automatically."]),
-    ("parva", 50, "The data",
+    ("sakina", 50, "The data",
      ["We have 3,044 real reports from the public PHMSA incident file, and the model reads only the narrative.",
       "Point at the two glowing bars: equipment failure has 787 reports and incorrect operation has 165, about 4.8 times fewer.",
       "That is the imbalance. A model could look accurate just by guessing the common causes, so we have to handle it."]),
-    ("parva", 40, "The eight causes",
+    ("sakina", 40, "The eight causes",
      ["These are the eight causes the model has to choose from. Drag the cards to read a real example of each one.",
       "Say that every report has exactly one of these causes, and the model must pick it from the written story alone."]),
-    ("parva", 50, "The test",
+    ("sakina", 50, "The test",
      ["We split the reports once, 70 / 15 / 15, and all three models use the same split. Point at the test block: the model never sees those reports until the end.",
       "The validation reports are for tuning and for stopping training early, and the test reports are used only once.",
       "To handle the imbalance we ran two experiments. Press the Exp 2 button and point at the blinking hatched bars: 681 synthetic reports that an AI assistant wrote from training reports only."]),
-    ("parva", 45, "Experiment 1: class weights",
+    ("sakina", 45, "Experiment 1: class weights",
      ["Why we need it: some causes have far fewer reports, so a model can ignore them and still look good.",
       "Experiment 1 keeps the 2,130 real training reports and changes the loss. Each cause gets a weight: the total number of reports divided by 8 times the number of reports in that cause.",
       "Point at the pulsing 4.8: a mistake on incorrect operation costs about 4.8 times more than a mistake on equipment failure, so the model has to pay attention to the rare causes. In code this is the weight argument of CrossEntropyLoss."]),
-    ("parva", 55, "Experiment 2: smart oversampling",
+    ("sakina", 55, "Experiment 2: smart oversampling",
      ["Experiment 2 fixes the imbalance with data instead. We use no class weights here.",
       "We wrote 681 synthetic reports with language-model APIs: the Gemini API and the Groq API, which ran gpt-oss and Qwen models. Each prompt showed the model 3 real training reports of one cause and asked for a new one in the same style.",
       "A report was thrown away unless it was lowercase, at least 50 words, not a copy, and did not name the cause. The goal was at least 300 training reports per cause, which is the dashed line.",
       "Only training reports were used to write them. Validation and test stay untouched, so both experiments are tested on the same real reports."]),
-    ("parva", 55, "BiGRU",
+    ("sakina", 55, "BiGRU",
      ["Why we chose it: it reads a report word by word in both directions, and it is simple and fast, so it is our baseline. It finished third.",
       "Settings and why: the FastText vectors are frozen because they already know English, including technical words. Dropout of 0.3 and early stopping on validation macro-F1 stop it from memorizing the training reports. Adam with a learning rate of 0.001 is the usual starting point for recurrent models.",
       "Point at the pulsing number: synthetic data raised accuracy by 7.6 points, but macro-F1 only by 0.007, so it did not really help the rare causes."]),
-    ("muhammad", 55, "BiLSTM with attention",
+    ("sakina", 55, "BiLSTM with attention",
      ["Why we chose it: reports are long, about a thousand characters, and attention lets the model give more weight to the few words that point to the cause, such as corrosion or backhoe. It finished second.",
       "Settings and why: exactly the same settings as the BiGRU, so any difference comes from attention and not from tuning.",
       "The brighter run is Experiment 1, and the fainter one is Experiment 2. Synthetic data lowered its macro-F1 by 0.067. Point at 0.729: the best corrosion score of any run."]),
@@ -215,25 +228,33 @@ PLAN = [
      ["This was the choice that mattered most. Our first plan used the [CLS] token as the summary of the report, and it scored 0.305 macro-F1.",
       "Click Mean pooling: averaging every token gives 0.553. Point at the pulsing plus 0.248, with the same model, head and data.",
       "The lesson is that how you summarize the report mattered more than which model we picked."]),
-    ("muhammad", 60, "Head to head",
+    ("sakina", 60, "Head to head",
      ["Six runs on the test reports, ranked by macro-F1 because it gives all eight causes equal weight, so rare causes count as much as common ones.",
       "The glowing bar is the winner: frozen BERT with mean pooling at 0.553 macro-F1 and 60.3 percent accuracy. Be honest that the top three are within 0.022 and each is a single run.",
       "The hatched bars use synthetic data. They did not clearly help: they lowered the macro-F1 of the BiLSTM and of BERT."]),
-    ("muhammad", 40, "Beat the model",
+    ("sakina", 55, "Follow-up: train the last layer",
+     ["After these results, our professor asked us to also train the encoder layer right below the classification head, and to check whether accuracy, precision, recall or macro-F1 improve.",
+      "So layers 1 to 11 stay frozen and layer 12 learns together with the head: about 7.1 million trained weights instead of 6,152. Layer 12 gets a small learning rate, 2e-5, so it adapts without forgetting what BERT knows.",
+      "Point at the pairs: every score goes up in both experiments. Macro-F1 rises by 7.5 points with class weights and 8.8 points with synthetic reports. The frozen bars here are a rerun with the same code and seeds, so the only difference is which weights train."]),
+    ("sakina", 45, "Follow-up: is it luck?",
+     ["A single run can be lucky, so we repeated both versions with three random seeds.",
+      "Point at 6 out of 6: training the last layer won every time, and its weakest run still beats frozen BERT's best run. The gap, 7 to 9 points, is far bigger than the run-to-run spread of 1 to 2 points.",
+      "The lesson: letting the top of BERT adapt to pipeline language helps, even with only 2,130 training reports. Training loss fell close to zero in Experiment 2, so it does overfit, which is why we keep early stopping and the small learning rate."]),
+    ("sakina", 40, "Beat the model",
      ["Ask everyone to take out their phones and scan the code.",
       "Say why we play: we want to see how hard this task is for a person, because that tells us whether our model's score is good.",
       "The report comes from the test set, so the model has never seen it. Watch the pulsing counter, and move on when it stops growing."]),
-    ("muhammad", 80, "Crowd vs model",
+    ("sakina", 80, "Crowd vs model",
      ["Press V or click Reveal. The glowing row is the correct answer, and the blinking M is the model's answer.",
       "Whatever the result, tie it back to the findings: if people disagree, the labels are ambiguous, and that limits every model, not just ours.",
       "One report is only an illustration, not evidence. Press Shift+X afterwards to wipe the votes."]),
-    ("all", 40, "Summary",
+    ("sakina", 40, "Summary",
      ["Frozen BERT with mean pooling worked best. Walk through the three charts, each with the best bar glowing.",
-      "It generalized best: its score dropped the least from validation to test. It was strongest on the rare causes. And the way we summarized each report mattered most.",
+      "It generalized best: its score dropped the least from validation to test. It was strongest on the rare causes. And the way we summarized each report mattered most. Training BERT's last layer as well raised macro-F1 by another 7 to 9 points.",
       "The caveat: each model ran once on 458 test reports, so small gaps are not reliable. Then thank the audience and take questions."]),
-    ("muhammad", 0, "Backup: per-cause results",
+    ("sakina", 0, "Backup: per-cause results",
      ["Backup slide. Excavation damage is easiest because its reports name the equipment. Other incident cause is hardest because its reports are vague. BERT is strongest on the rare causes."]),
-    ("muhammad", 0, "Backup: errors",
+    ("sakina", 0, "Backup: errors",
      ["Backup slide. Each row shows how reports of one true cause were classified. For BERT with class weights, 69 percent of corrosion reports are right but 20 percent are called material failure."]),
 ]
 
@@ -280,7 +301,7 @@ def summary_slide() -> str:
     <div class="wcard"><h3>It wins on rare causes</h3>{c2}<span class="cap">F1 on the two rarest causes</span></div>
     <div class="wcard"><h3>How we pool matters most</h3>{c3}<span class="cap">BERT macro-F1: [CLS] token vs mean pooling</span></div>
   </div>
-  <p class="endnote">One run per model on 458 test reports. Data: U.S. DOT PHMSA. Photos: Wikimedia Commons and NTSB; credits in the repository.</p>
+  <p class="endnote">One run per model on 458 test reports; the BERT last-layer follow-up used three seeds. Data: U.S. DOT PHMSA. Photos: Wikimedia Commons and NTSB; credits in the repository.</p>
 </section>"""
 
 
@@ -333,3 +354,82 @@ def exp_slides() -> dict[str, str]:
   </div>
 </section>"""
     return {"e1": e1, "e2": e2}
+
+
+def follow_slides() -> dict[str, str]:
+    """Follow-up experiment: train BERT's last encoder layer (layer 12) as well as the head, over three seeds.
+
+    Numbers come from sakina/results_seeds/ (sakina/scripts/run_seeds.py). The frozen runs there are a rerun of
+    frozen BERT with the same code and seeds, so both bars in each pair differ only in which weights train.
+    """
+    base = ROOT / "sakina" / "results_seeds"
+    seeds = [42, 1, 7]
+    exps = [("experiment_a", "Exp 1"), ("experiment_b", "Exp 2")]
+
+    def m(mode: str, seed: int, exp: str) -> dict:
+        return json.loads((base / mode / f"seed_{seed}" / exp / "metrics.json").read_text(encoding="utf-8"))
+
+    def mean(mode: str, exp: str, field: str) -> float:
+        return sum(m(mode, s, exp)[field] for s in seeds) / len(seeds)
+
+    def pair(name: str, fz: float, uf: float, top: float, value: str) -> str:
+        return (
+            f'<div class="xr pair"><span class="n">{name}</span><span class="t">'
+            f'<i class="f fz" style="--w:{fz / top * 100:.1f}%"></i><i class="f uf" style="--w:{uf / top * 100:.1f}%"></i>'
+            f'</span><b class="v">{value}</b></div>'
+        )
+
+    fields = [("accuracy", "Accuracy"), ("macro_precision", "Precision"), ("macro_recall", "Recall"), ("macro_f1", "Macro-F1")]
+    rows, gains = [], {}
+    for exp, label in exps:
+        rows.append(f'<div class="xh">{label}: {"class weights" if exp.endswith("a") else "synthetic reports"}</div>')
+        for field, name in fields:
+            fz, uf = mean("frozen", exp, field), mean("last_layer", exp, field)
+            rows.append(pair(name, fz, uf, 0.7, f"{uf:.3f}"))
+        gains[exp] = (mean("last_layer", exp, "macro_f1") - mean("frozen", exp, "macro_f1")) * 100
+    params = m("last_layer", 42, "experiment_a")["trainable_parameters"]
+    legend = '<span class="cap"><i class="key"></i>frozen BERT &nbsp; <i class="key uf"></i>last layer trained · mean of 3 seeds</span>'
+
+    ft = f"""<section class="slide s-exp s-follow" id="ft">
+  <p class="eyebrow"><b>4 · The results</b><i></i>Follow-up: train BERT's last layer</p>
+  <h2>Training BERT's last layer <em>raised every score</em></h2>
+  <div class="body xgrid">
+    <div class="xcard"><h3>Test scores, frozen vs last layer trained</h3><div class="xbars">{"".join(rows)}</div>{legend}</div>
+    <div class="xside">
+      <div class="xfact"><b class="big pulse">+{gains["experiment_a"]:.1f} pts</b><span>macro-F1 in Exp 1 (class weights)</span></div>
+      <div class="xfact"><b class="big">+{gains["experiment_b"]:.1f} pts</b><span>macro-F1 in Exp 2 (synthetic reports)</span></div>
+      <div class="xfact"><b class="api">Layers 1–11 frozen</b><span>layer 12 + head trained: {params:,} weights instead of 6,152</span></div>
+      <div class="xfact"><code>lr 2e-5 layer · 0.002 head</code><span>same data, split and early stopping as before</span></div>
+    </div>
+  </div>
+</section>"""
+
+    srows, wins, unfrozen, frozen = [], 0, [], []
+    for exp, label in exps:
+        for s in seeds:
+            fz, uf = m("frozen", s, exp)["macro_f1"], m("last_layer", s, exp)["macro_f1"]
+            wins += uf > fz
+            frozen.append(fz)
+            unfrozen.append(uf)
+            srows.append(pair(f"{label} · seed {s}", fz, uf, 0.7, f"+{uf - fz:.3f}"))
+
+    def sd(xs: list[float]) -> float:
+        mu = sum(xs) / len(xs)
+        return (sum((x - mu) ** 2 for x in xs) / (len(xs) - 1)) ** 0.5
+
+    fa = [m("frozen", s, "experiment_a")["macro_f1"] for s in seeds]
+    ua = [m("last_layer", s, "experiment_a")["macro_f1"] for s in seeds]
+    fs = f"""<section class="slide s-exp s-follow" id="fs">
+  <p class="eyebrow"><b>4 · The results</b><i></i>Follow-up: is it luck?</p>
+  <h2>The gain held on <em>every seed</em> we tried</h2>
+  <div class="body xgrid">
+    <div class="xcard"><h3>Macro-F1 per run (value = gain)</h3><div class="xbars">{"".join(srows)}</div>
+      <span class="cap"><i class="key"></i>frozen BERT &nbsp; <i class="key uf"></i>last layer trained</span></div>
+    <div class="xside">
+      <div class="xfact"><b class="big pulse">{wins} / {len(srows)}</b><span>runs where training the last layer won</span></div>
+      <div class="xfact"><b class="api">{sum(fa) / 3:.3f} ± {sd(fa):.3f} → {sum(ua) / 3:.3f} ± {sd(ua):.3f}</b><span>Exp 1 macro-F1, frozen → last layer, mean ± spread</span></div>
+      <div class="xfact"><b class="api">{min(unfrozen):.3f} &gt; {max(frozen):.3f}</b><span>its worst run still beats frozen BERT's best run</span></div>
+    </div>
+  </div>
+</section>"""
+    return {"ft": ft, "fs": fs}

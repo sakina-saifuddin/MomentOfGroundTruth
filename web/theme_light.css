@@ -1,5 +1,5 @@
 /* light theme: a white background, black text, the logo red for headings and highlights,
-   and one colour per model: yellow for the BiGRU (Parva), blue for the BiLSTM (Muhammad), green for frozen BERT (Sakina). */
+   and one colour per model: yellow for the BiGRU, blue for the BiLSTM, green for BERT. */
 :root{
   --soil:#ffffff;--soil-2:#f6f1e8;
   --text:#17120f;--mute:#4d433a;--line:rgba(23,18,15,.24);
@@ -94,3 +94,15 @@ h2 em{color:var(--stamp)}
 .how{margin-top:.6rem;flex:none;font-size:.95rem;line-height:1.4;color:var(--text);max-width:62rem;padding:.55rem .9rem;
   background:linear-gradient(90deg,rgba(242,183,5,.22),rgba(242,183,5,.04));border-left:4px solid var(--stamp)}
 .how b{display:block;font-family:var(--f-mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--stamp);margin-bottom:.15rem}
+
+/* follow-up slides (train BERT's last layer): each row pairs frozen BERT (soft red, top) with the trained-last-layer run (green, bottom) */
+.xr.pair .t{display:grid;grid-template-rows:1fr 1fr;gap:2px;height:1.5rem;background:transparent}
+.xr.pair .f{height:100%}
+.xr.pair .f.fz{background:#eba9a1}
+.xr.pair .f.uf,.s-exp .key.uf{background:var(--bert)}
+.xr.pair .v{color:var(--bert)}
+.s-follow .xr{grid-template-columns:8.6rem minmax(0,1fr) 3.8rem}
+.s-follow .xbars{gap:.38rem}
+.s-follow .xh{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--stamp);margin-top:.35rem}
+.s-follow .xh:first-child{margin-top:0}
+.s-follow .xfact .api{font-size:1.3rem}
