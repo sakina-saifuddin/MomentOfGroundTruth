@@ -159,6 +159,15 @@ function table(caption, header, rows, widths, opts = {}) {
   ];
 }
 const f3 = (x) => x.toFixed(3);
+// macro- and micro-average rows for a per-class table; each entry of `runs` is {P, R, F1, acc} for one column group
+function avgRows(runs) {
+  const macro = [{ t: "Macro average", b: true }, 458], micro = [{ t: "Micro average", b: true }, 458];
+  for (const r of runs) {
+    macro.push({ t: f3(r.P), fill: "E7E6E6" }, { t: f3(r.R), fill: "E7E6E6" }, { t: f3(r.F1), b: true, fill: "E7E6E6" });
+    micro.push({ t: f3(r.acc), fill: "E7E6E6" }, { t: f3(r.acc), fill: "E7E6E6" }, { t: f3(r.acc), b: true, fill: "E7E6E6" });
+  }
+  return [macro, micro];
+}
 const mean = (a) => a.reduce((s, x) => s + x, 0) / a.length;
 const sd = (a) => { const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)); };
 const CAUSES = ["Equipment failure", "Corrosion failure", "Material failure of pipe or weld", "Excavation damage",
@@ -220,7 +229,7 @@ body.push(P("**Experiment 2** trains on the 2,811-row augmented set with the sam
 body.push(eq([msub("P", "c"), mr(" = "), mfrac([msub("TP", "c")], [msub("TP", "c"), mr(" + "), msub("FP", "c")]), mr(",   "),
   msub("R", "c"), mr(" = "), mfrac([msub("TP", "c")], [msub("TP", "c"), mr(" + "), msub("FN", "c")]), mr(",   "),
   msub("F1", "c"), mr(" = "), mfrac([mr("2 "), msub("P", "c"), mr(" "), msub("R", "c")], [msub("P", "c"), mr(" + "), msub("R", "c")])]));
-body.push(P("and summarise them with accuracy, which equals micro-F1 for single-label data, and with the unweighted macro averages over the eight classes, of which macro-F1 is the primary metric:", { para: { keepNext: true } }));
+body.push(P("and summarise them with micro averages, which pool the counts over all classes and for single-label data all equal accuracy, and with macro averages, the unweighted means over the eight classes, of which macro-F1 is the primary metric:", { para: { keepNext: true } }));
 body.push(eq([msub("F1", "macro"), mr(" = "), mfrac([mr("1")], [mr("K")]), msum("c=1", "K", [msub("F1", "c")])]));
 body.push(H2("BiGRU with FastText"));
 body.push(P("The baseline reads each narrative (truncated to 300 word tokens, vocabulary of the 50,000 most frequent training words) through frozen 300-dimensional FastText English vectors [@grave], [@ft_hf]. Two stacked bidirectional GRU layers [@cho] with 128 units per direction and dropout 0.3 between layers produce a 256-dimensional state per token; a masked mean over real tokens gives one vector per narrative, and a linear layer maps it to the eight classes (628,744 trainable parameters). It is trained with Adam [@kingma] (learning rate 10⁻³, batch 32, gradient-norm clipping at 5, up to 30 epochs)."));
@@ -286,7 +295,8 @@ body.push(H2("Per-Class Precision, Recall and F1"));
   });
   body.push(P("Table 4 gives per-class precision, recall and F1 for Experiment 1, and Figure 2 shows per-class F1 for every run. The classes fall into three groups. **Excavation damage** is the easiest cause for every model in Experiment 1 (F1 0.77–0.83): its narratives name a third party and digging equipment such as a backhoe or trackhoe, and BiGRU precision reaches 0.886. **Corrosion** and **equipment failure** form a middle group (F1 0.59–0.80). The BiLSTM had the best corrosion precision of the original models (0.805), and training BERT's last layer lifted corrosion F1 from 0.677 to 0.802, with recall rising from 0.687 to 0.818. The residual classes are the hardest. **Other incident cause** stays between 0.11 and 0.28 F1 for every model in Experiment 1, and its precision never exceeds 0.28, meaning most narratives predicted as this class belong to another cause. **Incorrect operation** peaks at 0.436 F1 with frozen BERT; for seed 42 it is the one class where training the last layer lowered F1 (to 0.353), mainly through lower recall (0.48 to 0.36), although this does not hold on average over seeds (Section 4.3)."));
   body.push(P("Precision and recall often move in opposite directions. Frozen BERT predicts *material failure of pipe or weld* generously: its recall (0.596) is much higher than its precision (0.378), so this class absorbs errors from corrosion and equipment failure. Training the last layer raised its precision to 0.486 at the same recall (0.596). For *natural force damage*, frozen BERT is precise (0.733) but misses half of the cases (recall 0.489). For *other outside force damage*, training the last layer improved both precision (0.583 to 0.655) and recall (0.452 to 0.613), raising F1 by 0.124. Figure 2 also shows why the [CLS] pooler output scored so low: it reaches only 0.39–0.40 F1 on excavation damage, which every other model handles at 0.735 or higher, and 0.000 on other incident cause in both experiments."));
-  body.push(...table("Per-class test precision (P), recall (R) and F1 in Experiment 1. Grey cells are F1; the best F1 for each cause is in bold. BERT models use mean pooling; the last-layer run uses seed 42.",
+  rows.push(...avgRows(ms.map((m) => D.overall[m])));
+  body.push(...table("Per-class test precision (P), recall (R) and F1 in Experiment 1, with macro averages (unweighted mean over the eight causes) and micro averages (pooled over all 458 narratives, which for single-label data equal accuracy). Grey cells are F1; the best per-class F1 is in bold. BERT models use mean pooling; the last-layer run uses seed 42.",
     ["Cause", "n", "BiGRU P", "R", "F1", "BiLSTM P", "R", "F1", "Frozen BERT P", "R", "F1", "Last layer P", "R", "F1"],
     rows, [1980, 420, 580, 580, 580, 580, 580, 580, 580, 580, 580, 580, 580, 580], { size: 15 }));
 }
@@ -298,8 +308,9 @@ body.push(H2("Per-Class Precision, Recall and F1"));
     for (const m of ms) r.push(f3(C[m].P[i]), f3(C[m].R[i]), { t: f3(C[m].F1[i]), b: C[m].F1[i] === bestF, fill: "F2F2F2" });
     return r;
   });
-  body.push(P("Table 5 gives the same breakdown for Experiment 2, where every class had at least 300 training narratives. Adding synthetic narratives did **not** raise recall on the classes they were written for. For *other incident cause*, recall fell for every model, from 0.143–0.429 in Experiment 1 to 0.036–0.214, and for *incorrect operation* it fell or stayed equal (0.12–0.36 against 0.32–0.48). The BiGRU instead became conservative on the minority classes: its precision on *other outside force damage* is 0.727 but its recall only 0.258, and on incorrect operation 0.500 against 0.120. Its gains were on the large real classes, for example corrosion recall of 0.848. The BiLSTM nearly lost *other incident cause* (precision 0.050, recall 0.036). The last-layer model was the most robust: it had the best F1 on seven of eight causes (all but material failure), with corrosion precision of 0.859 and incorrect-operation F1 of 0.429."));
-  body.push(...table("Per-class test precision (P), recall (R) and F1 in Experiment 2 (synthetic oversampling). Grey cells are F1; the best F1 for each cause is in bold. BERT models use mean pooling; the last-layer run uses seed 42.",
+  body.push(P("Table 5 gives the same breakdown for Experiment 2, where every class had at least 300 training narratives. Adding synthetic narratives did **not** raise recall on the classes they were written for. For *other incident cause*, recall fell for every model, from 0.143–0.429 in Experiment 1 to 0.036–0.214, and for *incorrect operation* it fell or stayed equal (0.12–0.36 against 0.32–0.48). The BiGRU became conservative on the minority classes (*other outside force damage*: precision 0.727, recall 0.258; incorrect operation: 0.500 and 0.120) and gained mainly on large real classes (corrosion recall 0.848). The BiLSTM nearly lost *other incident cause* (precision 0.050, recall 0.036). The last-layer model was the most robust: it had the best F1 on seven of eight causes (all but material failure), with corrosion precision of 0.859 and incorrect-operation F1 of 0.429. The gap between micro-F1 and macro-F1, a measure of how much accuracy rests on the frequent classes, is 3–6 points for every Experiment 1 run but widens in Experiment 2, most for the BiGRU (0.600 against 0.475)."));
+  rows.push(...avgRows(ms.map((m) => D.overall[m])));
+  body.push(...table("Per-class test precision (P), recall (R) and F1 in Experiment 2 (synthetic oversampling), with macro and micro averages as in Table 4. Grey cells are F1; the best per-class F1 is in bold. BERT models use mean pooling; the last-layer run uses seed 42.",
     ["Cause", "n", "BiGRU P", "R", "F1", "BiLSTM P", "R", "F1", "Frozen BERT P", "R", "F1", "Last layer P", "R", "F1"],
     rows, [1980, 420, 580, 580, 580, 580, 580, 580, 580, 580, 580, 580, 580, 580], { size: 15 }));
 }
@@ -336,7 +347,11 @@ body.push(H2("Last-Layer Fine-Tuning over Three Seeds"));
     return r;
   });
   body.push(P("Table 7 breaks the three-seed averages down by cause. Averaged over the seeds, training the last layer raised F1 for **all eight causes in both experiments**. The largest gains are for corrosion (+0.145 in Experiment 1 and +0.177 in Experiment 2), material failure (+0.132 and +0.127) and other outside force damage (+0.124 and +0.103); the smallest are for other incident cause (+0.015) and natural force damage (+0.027) in Experiment 1. The fall in incorrect-operation F1 seen for seed 42 in Table 4, which compares against the original frozen run, does not hold on average: over the three seeds it rose from 0.345 to 0.379 in Experiment 1 and from 0.353 to 0.418 in Experiment 2. Recall on other incident cause also rose clearly in Experiment 1, from 0.262 to 0.405."));
-  body.push(...table("Per-class test precision (P), recall (R) and F1 averaged over seeds 42, 1 and 7, for frozen BERT (Frz) and BERT with its last layer trained (Last). Grey cells are F1; the higher F1 of each pair is in bold.",
+  const seedAvg = (k) => { const [mode, ...e] = k.split("_experiment_"); const ex = "experiment_" + e.join("");
+    const runs = [42, 1, 7].map((sd) => D.seeds[`${mode}_${ex}_${sd}`]);
+    return { P: mean(runs.map((r) => r.P)), R: mean(runs.map((r) => r.R)), F1: mean(runs.map((r) => r.F1)), acc: mean(runs.map((r) => r.acc)) }; };
+  rows.push(...avgRows(keys.map(seedAvg)));
+  body.push(...table("Per-class test precision (P), recall (R) and F1 averaged over seeds 42, 1 and 7, for frozen BERT (Frz) and BERT with its last layer trained (Last), with macro and micro averages as in Table 4. Grey cells are F1; the higher per-class F1 of each pair is in bold.",
     ["Cause", "n", "Exp 1 Frz P", "R", "F1", "Exp 1 Last P", "R", "F1", "Exp 2 Frz P", "R", "F1", "Exp 2 Last P", "R", "F1"],
     rows, [1980, 420, 580, 580, 580, 580, 580, 580, 580, 580, 580, 580, 580, 580], { size: 15 }));
 }
