@@ -153,7 +153,7 @@ def fig_overall() -> None:
 def fig_seeds() -> None:
     base = ROOT / "sakina" / "results_seeds"
     seeds = [42, 1, 7]
-    fields = [("accuracy", "Accuracy"), ("macro_precision", "Macro-P"), ("macro_recall", "Macro-R"), ("macro_f1", "Macro-F1")]
+    fields = [("macro_precision", "Macro-P"), ("macro_recall", "Macro-R"), ("macro_f1", "Macro-F1")]
     fig, axes = plt.subplots(1, 2, figsize=(9, 2.9), sharey=True)
     for ax, (exp, title) in zip(axes, (("experiment_a", "Exp 1: class-weighted loss"), ("experiment_b", "Exp 2: synthetic oversampling"))):
         x = np.arange(len(fields))
