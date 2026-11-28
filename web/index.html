@@ -673,6 +673,9 @@ h2 em{color:var(--stamp)}
 .s-follow .xh{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--stamp);margin-top:.35rem}
 .s-follow .xh:first-child{margin-top:0}
 .s-follow .xfact .api{font-size:1.3rem}
+
+/* per-class slide: the macro-F1 average row stands out among the average rows */
+.hm .fm.fmk{font-weight:700;color:var(--stamp)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:900px){
   .slide{padding:1.6rem 1.2rem 4rem;overflow:auto}
@@ -896,7 +899,7 @@ h2 em{color:var(--stamp)}
   <p class="eyebrow"><b>4 · The results</b><i></i>Training BERT's last layer</p>
   <h2>Training BERT's last layer <em>raised every score</em></h2>
   <div class="body xgrid">
-    <div class="xcard"><h3>Test scores, frozen vs last layer trained</h3><div class="xbars"><div class="xh">Exp 1: class weights</div><div class="xr pair"><span class="n">Accuracy</span><span class="t"><i class="f fz" style="--w:81.9%"></i><i class="f uf" style="--w:93.6%"></i></span><b class="v">0.655</b></div><div class="xr pair"><span class="n">Precision</span><span class="t"><i class="f fz" style="--w:78.4%"></i><i class="f uf" style="--w:88.9%"></i></span><b class="v">0.623</b></div><div class="xr pair"><span class="n">Recall</span><span class="t"><i class="f fz" style="--w:75.1%"></i><i class="f uf" style="--w:85.3%"></i></span><b class="v">0.597</b></div><div class="xr pair"><span class="n">Macro-F1</span><span class="t"><i class="f fz" style="--w:74.8%"></i><i class="f uf" style="--w:85.6%"></i></span><b class="v">0.599</b></div><div class="xh">Exp 2: synthetic reports</div><div class="xr pair"><span class="n">Accuracy</span><span class="t"><i class="f fz" style="--w:82.4%"></i><i class="f uf" style="--w:96.0%"></i></span><b class="v">0.672</b></div><div class="xr pair"><span class="n">Precision</span><span class="t"><i class="f fz" style="--w:75.6%"></i><i class="f uf" style="--w:85.8%"></i></span><b class="v">0.601</b></div><div class="xr pair"><span class="n">Recall</span><span class="t"><i class="f fz" style="--w:70.3%"></i><i class="f uf" style="--w:84.2%"></i></span><b class="v">0.589</b></div><div class="xr pair"><span class="n">Macro-F1</span><span class="t"><i class="f fz" style="--w:71.8%"></i><i class="f uf" style="--w:84.5%"></i></span><b class="v">0.591</b></div></div><span class="cap"><i class="key"></i>frozen BERT &nbsp; <i class="key uf"></i>last layer trained · mean of 3 seeds</span></div>
+    <div class="xcard"><h3>Test scores, frozen vs last layer trained</h3><div class="xbars"><div class="xh">Exp 1: class weights</div><div class="xr pair"><span class="n">Macro-P</span><span class="t"><i class="f fz" style="--w:78.4%"></i><i class="f uf" style="--w:88.9%"></i></span><b class="v">0.623</b></div><div class="xr pair"><span class="n">Macro-R</span><span class="t"><i class="f fz" style="--w:75.1%"></i><i class="f uf" style="--w:85.3%"></i></span><b class="v">0.597</b></div><div class="xr pair"><span class="n">Macro-F1</span><span class="t"><i class="f fz" style="--w:74.8%"></i><i class="f uf" style="--w:85.6%"></i></span><b class="v">0.599</b></div><div class="xr pair"><span class="n">Micro P/R/F1</span><span class="t"><i class="f fz" style="--w:81.9%"></i><i class="f uf" style="--w:93.6%"></i></span><b class="v">0.655</b></div><div class="xh">Exp 2: synthetic reports</div><div class="xr pair"><span class="n">Macro-P</span><span class="t"><i class="f fz" style="--w:75.6%"></i><i class="f uf" style="--w:85.8%"></i></span><b class="v">0.601</b></div><div class="xr pair"><span class="n">Macro-R</span><span class="t"><i class="f fz" style="--w:70.3%"></i><i class="f uf" style="--w:84.2%"></i></span><b class="v">0.589</b></div><div class="xr pair"><span class="n">Macro-F1</span><span class="t"><i class="f fz" style="--w:71.8%"></i><i class="f uf" style="--w:84.5%"></i></span><b class="v">0.591</b></div><div class="xr pair"><span class="n">Micro P/R/F1</span><span class="t"><i class="f fz" style="--w:82.4%"></i><i class="f uf" style="--w:96.0%"></i></span><b class="v">0.672</b></div></div><span class="cap"><i class="key"></i>frozen BERT &nbsp; <i class="key uf"></i>last layer trained · mean of 3 seeds</span></div>
     <div class="xside">
       <div class="xfact"><b class="big pulse">+7.5 pts</b><span>macro-F1 in Exp 1 (class weights)</span></div>
       <div class="xfact"><b class="big">+8.8 pts</b><span>macro-F1 in Exp 2 (synthetic reports)</span></div>
@@ -904,7 +907,7 @@ h2 em{color:var(--stamp)}
       <div class="xfact"><code>lr 2e-5 layer · 0.002 head</code><span>same data, split and early stopping as before</span></div>
     </div>
   </div>
-<p class="how"><b>How to read this</b>Each pair of bars is one score: the soft red bar is frozen BERT, the green bar is BERT with its last layer trained. Longer is better.</p></section>
+<p class="how"><b>How to read this</b>Each pair of bars is one score: soft red is frozen BERT, green is BERT with its last layer trained. Macro averages treat all eight causes equally; micro precision, recall and F1 are all equal to accuracy.</p></section>
 
 <section class="slide s-exp s-follow" id="fs">
   <p class="eyebrow"><b>4 · The results</b><i></i>Is it luck?</p>
@@ -980,7 +983,7 @@ h2 em{color:var(--stamp)}
     </div>
     <div class="det" id="det"></div>
   </div>
-<p class="how"><b>How to read this</b>Each bar is the score for one cause. A longer bar means the model is better at that cause.</p></section>
+<p class="how"><b>How to read this</b>Each cell is the F1 score for one cause; click a row for its precision and recall. The bottom rows are the averages: macro treats all eight causes equally, micro pools every report and equals accuracy.</p></section>
 
 <section class="slide s-cm" id="s12">
   <p class="eyebrow"><b>Backup</b><i></i>Where the models confuse causes</p>
@@ -1277,7 +1280,7 @@ tiles('#tiles-gru','gru','var(--gru)'); tiles('#tiles-lstm','lstm','var(--lstm)'
       h+=`<div class="rl ${i===row?'sel':''}" data-r="${i}">${n}</div>`;
       ids.forEach(id=>{const v=MM[id].runs[e].pc[i].f;const ring=HL[e].some(([r,m])=>r===i&&m===id);h+=`<div class="c ${ring?'hi':''}" data-r="${i}" style="background:${shade(v,id)}">${f3(v)}</div>`});
     });
-    h+=`<div class="foot">Macro-F1</div>`+ids.map(id=>`<div class="fm">${f3(MM[id].runs[e].mf)}</div>`).join('');
+    h+=[['Macro precision','mp'],['Macro recall','mr'],['Macro-F1','mf'],['Micro P = R = F1','acc']].map(([l,k])=>`<div class="foot">${l}</div>`+ids.map(id=>`<div class="fm${k==='mf'?' fmk':''}">${f3(MM[id].runs[e][k])}</div>`).join('')).join('');
     hm.innerHTML=h;
     $$('[data-r]',hm).forEach(el=>el.onclick=()=>{row=+el.dataset.r;draw()});
     det.innerHTML=`<h3>${NAMES[row]}</h3><p class="lab">${DATA.models[0].runs[e].pc[row].n} test narratives · Exp ${e}</p>`+ids.map(id=>{const p=MM[id].runs[e].pc[row];return `<div class="dm" style="--c:${MCOL[id]}"><div class="who"><span style="color:var(--text)">${MM[id].short}</span></div><div class="tri">${[['PRECISION',p.p],['RECALL',p.r],['F1',p.f]].map(([l,v])=>`<div>${l}<div class="m"><i style="width:${v*100}%"></i></div><b>${f3(v)}</b></div>`).join('')}</div></div>`}).join('');

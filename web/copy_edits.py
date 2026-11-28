@@ -145,6 +145,10 @@ EDITS: list[tuple[str, str]] = [
     ('"who": "Parva"', '"who": ""'),
     ('"who": "Muhammad"', '"who": ""'),
 
+    # ---------- per-class slide: macro and micro averages under the heat map (micro P = R = F1 = accuracy)
+    ("h+=`<div class=\"foot\">Macro-F1</div>`+ids.map(id=>`<div class=\"fm\">${f3(MM[id].runs[e].mf)}</div>`).join('');",
+     "h+=[['Macro precision','mp'],['Macro recall','mr'],['Macro-F1','mf'],['Micro P = R = F1','acc']].map(([l,k])=>`<div class=\"foot\">${l}</div>`+ids.map(id=>`<div class=\"fm${k==='mf'?' fmk':''}\">${f3(MM[id].runs[e][k])}</div>`).join('')).join('');"),
+
     # ---------- the white theme: the heat maps fade from white to the model colour (yellow, blue, green) instead of from dark
     ("${id==='gru'?'#e3a63a':id==='lstm'?'#5fa8ad':'#e8493f'} ${Math.round(18+a*72)}%, #1c1611)",
      "${id==='gru'?'#f2b705':id==='lstm'?'#1f6fd6':'#1f9d55'} ${Math.round(18+a*72)}%, #ffffff)"),
@@ -167,10 +171,10 @@ EXPLAIN = {
     "s8": "Frozen means we do not change BERT at all. We only train the small layer on top, so there are far fewer numbers to learn.",
     "s9": "Pooling is how the model squeezes a whole report into one set of numbers. The same model scored much higher when it averaged every word.",
     "s10": "A taller bar is a better score. Solid bars are Experiment 1 and striped bars are Experiment 2. The number on top of each bar is its score.",
-    "ft": "Each pair of bars is one score: the soft red bar is frozen BERT, the green bar is BERT with its last layer trained. Longer is better.",
+    "ft": "Each pair of bars is one score: soft red is frozen BERT, green is BERT with its last layer trained. Macro averages treat all eight causes equally; micro precision, recall and F1 are all equal to accuracy.",
     "fs": "Each row is one training run with a different random start (seed). The number is how much the green bar beats the red one.",
     "s16": "Green is frozen BERT. In the first chart a shorter bar is better, because it means a smaller drop. In the other two a longer bar is better.",
-    "s11": "Each bar is the score for one cause. A longer bar means the model is better at that cause.",
+    "s11": "Each cell is the F1 score for one cause; click a row for its precision and recall. The bottom rows are the averages: macro treats all eight causes equally, micro pools every report and equals accuracy.",
     "s12": "Each row is the true cause and each column is what the model said. A strong colour on the diagonal means it got that cause right.",
 }
 
@@ -379,7 +383,7 @@ def follow_slides() -> dict[str, str]:
             f'</span><b class="v">{value}</b></div>'
         )
 
-    fields = [("accuracy", "Accuracy"), ("macro_precision", "Precision"), ("macro_recall", "Recall"), ("macro_f1", "Macro-F1")]
+    fields = [("macro_precision", "Macro-P"), ("macro_recall", "Macro-R"), ("macro_f1", "Macro-F1"), ("accuracy", "Micro P/R/F1")]
     rows, gains = [], {}
     for exp, label in exps:
         rows.append(f'<div class="xh">{label}: {"class weights" if exp.endswith("a") else "synthetic reports"}</div>')

@@ -106,3 +106,6 @@ h2 em{color:var(--stamp)}
 .s-follow .xh{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;color:var(--stamp);margin-top:.35rem}
 .s-follow .xh:first-child{margin-top:0}
 .s-follow .xfact .api{font-size:1.3rem}
+
+/* per-class slide: the macro-F1 average row stands out among the average rows */
+.hm .fm.fmk{font-weight:700;color:var(--stamp)}
