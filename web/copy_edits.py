@@ -73,7 +73,7 @@ EDITS: list[tuple[str, str]] = [
     ('<div class="arch" id="arch-gru"></div>',
      '<div class="arch" id="arch-gru"></div><div class="chips"><span>Adam · lr 0.001</span><span>dropout 0.3</span><span>early stopping</span></div>'),
     ('<p class="callout" style="--c:var(--gru)">Oversampling lifted accuracy <b>7.6 points</b> but macro-F1 by only <b>0.007</b>. Incorrect-operation recall fell from <b>0.32 to 0.12</b>.</p>',
-     '<div class="chips res"><span class="up">With synthetic data: accuracy ▲ <b class="pulse">+7.6 pts</b></span><span>macro-F1 only <b>+0.007</b></span></div>'),
+     '<div class="chips res"><span class="up">With synthetic data: micro-F1 ▲ <b class="pulse">+7.6 pts</b></span><span>macro-F1 only <b>+0.007</b></span></div>'),
 
     # ---------- 6 · BiLSTM (model 2)
     ('<p class="eyebrow"><b>Model 2</b><i></i>BiLSTM + attention + FastText</p>',
@@ -98,7 +98,7 @@ EDITS: list[tuple[str, str]] = [
      '<div class="row"><i class="sw" style="background:var(--bert)"></i><div>Trained: <b class="pulse">6,152</b> weights (BiLSTM: 903,688)</div></div>'),
     ('<p class="hint">DRAG TO ROTATE · HOVER A LAYER</p>',
      '<div class="chips"><span>AdamW · lr 0.002</span><span>early stopping</span></div>'
-     '<div class="chips res"><span class="up">Macro-F1 <b class="pulse">0.553</b></span><span class="up">Accuracy <b>60.3%</b></span></div>'
+     '<div class="chips res"><span class="up">Macro-F1 <b class="pulse">0.553</b></span><span class="up">Micro-F1 <b>0.603</b></span></div>'
      '<p class="hint">DRAG TO ROTATE · HOVER A LAYER</p>'),
 
     # ---------- 8 · the pooling choice
@@ -149,6 +149,18 @@ EDITS: list[tuple[str, str]] = [
     ("h+=`<div class=\"foot\">Macro-F1</div>`+ids.map(id=>`<div class=\"fm\">${f3(MM[id].runs[e].mf)}</div>`).join('');",
      "h+=[['Macro precision','mp'],['Macro recall','mr'],['Macro-F1','mf'],['Micro P = R = F1','acc']].map(([l,k])=>`<div class=\"foot\">${l}</div>`+ids.map(id=>`<div class=\"fm${k==='mf'?' fmk':''}\">${f3(MM[id].runs[e][k])}</div>`).join('')).join('');"),
 
+    # ---------- no accuracy anywhere: model tiles, pooling slide and the head-to-head chart use micro-F1 / macro P and R
+    ('<div><span class="big">${(r.acc*100).toFixed(1)}%</span><small>ACCURACY</small></div>',
+     '<div><span class="big">${f3(r.acc)}</span><small>MICRO-F1</small></div>'),
+    ('<span class="big" id="pa">60.3%</span><span class="lab" style="display:block">accuracy</span>',
+     '<span class="big" id="pa">0.603</span><span class="lab" style="display:block">micro-F1</span>'),
+    ("$('#pa').textContent=pct(a.acc);", "$('#pa').textContent=f3(a.acc);"),
+    ('<button aria-pressed="false" data-m="acc">Accuracy</button>',
+     '<button aria-pressed="false" data-m="mp">Macro-P</button><button aria-pressed="false" data-m="mr">Macro-R</button>'),
+    ("$('.val',b).textContent=metric==='mf'?f3(v):(v*100).toFixed(1)+'%';", "$('.val',b).textContent=f3(v);"),
+    ("Micro-F1 equals accuracy in single-label classification, so we report accuracy.",
+     "Macro precision and recall average the same way, one value per cause."),
+
     # ---------- the white theme: the heat maps fade from white to the model colour (yellow, blue, green) instead of from dark
     ("${id==='gru'?'#e3a63a':id==='lstm'?'#5fa8ad':'#e8493f'} ${Math.round(18+a*72)}%, #1c1611)",
      "${id==='gru'?'#f2b705':id==='lstm'?'#1f6fd6':'#1f9d55'} ${Math.round(18+a*72)}%, #ffffff)"),
@@ -166,15 +178,15 @@ EXPLAIN = {
     "s5": "The long bar is the reports the model learns from. The two short bars are the reports we hold back to tune it and to grade it at the end.",
     "e1": "A bigger weight means the model is punished more for getting that cause wrong, so it cannot just ignore the rare ones.",
     "e2": "Solid is real reports and striped is the synthetic reports we added. The dashed line is our goal of 300 reports for each cause.",
-    "s6": "Macro-F1 is the main score, from 0 to 1, and higher is better. It counts all eight causes equally. Accuracy is how many reports the model got right.",
+    "s6": "Macro-F1 is the main score, from 0 to 1, and higher is better. It counts all eight causes equally. Micro-F1 pools every report together, so it leans towards the common causes.",
     "s7": "The bright numbers are Experiment 1 and the faded ones are Experiment 2. Attention means the model looks harder at the important words.",
     "s8": "Frozen means we do not change BERT at all. We only train the small layer on top, so there are far fewer numbers to learn.",
     "s9": "Pooling is how the model squeezes a whole report into one set of numbers. The same model scored much higher when it averaged every word.",
     "s10": "A taller bar is a better score. Solid bars are Experiment 1 and striped bars are Experiment 2. The number on top of each bar is its score.",
-    "ft": "Each pair of bars is one score: soft red is frozen BERT, green is BERT with its last layer trained. Macro averages treat all eight causes equally; micro precision, recall and F1 are all equal to accuracy.",
+    "ft": "Each pair of bars is one score: soft red is frozen BERT, green is BERT with its last layer trained. Macro averages treat all eight causes equally; micro averages pool every report, and micro precision, recall and F1 are equal.",
     "fs": "Each row is one training run with a different random start (seed). The number is how much the green bar beats the red one.",
     "s16": "Green is frozen BERT. In the first chart a shorter bar is better, because it means a smaller drop. In the other two a longer bar is better.",
-    "s11": "Each cell is the F1 score for one cause; click a row for its precision and recall. The bottom rows are the averages: macro treats all eight causes equally, micro pools every report and equals accuracy.",
+    "s11": "Each cell is the F1 score for one cause; click a row for its precision and recall. The bottom rows are the averages: macro treats all eight causes equally, micro pools every report (micro P, R and F1 are equal).",
     "s12": "Each row is the true cause and each column is what the model said. A strong colour on the diagonal means it got that cause right.",
 }
 
@@ -199,7 +211,7 @@ PLAN = [
     ("sakina", 50, "The data",
      ["We have 3,044 real reports from the public PHMSA incident file, and the model reads only the narrative.",
       "Point at the two glowing bars: equipment failure has 787 reports and incorrect operation has 165, about 4.8 times fewer.",
-      "That is the imbalance. A model could look accurate just by guessing the common causes, so we have to handle it."]),
+      "That is the imbalance. A model could look good just by guessing the common causes, so we have to handle it."]),
     ("sakina", 40, "The eight causes",
      ["These are the eight causes the model has to choose from. Drag the cards to read a real example of each one.",
       "Say that every report has exactly one of these causes, and the model must pick it from the written story alone."]),
@@ -219,7 +231,7 @@ PLAN = [
     ("sakina", 55, "BiGRU",
      ["Why we chose it: it reads a report word by word in both directions, and it is simple and fast, so it is our baseline. It finished third.",
       "Settings and why: the FastText vectors are frozen because they already know English, including technical words. Dropout of 0.3 and early stopping on validation macro-F1 stop it from memorizing the training reports. Adam with a learning rate of 0.001 is the usual starting point for recurrent models.",
-      "Point at the pulsing number: synthetic data raised accuracy by 7.6 points, but macro-F1 only by 0.007, so it did not really help the rare causes."]),
+      "Point at the pulsing number: synthetic data raised micro-F1 by 7.6 points, but macro-F1 only by 0.007, so it did not really help the rare causes."]),
     ("sakina", 55, "BiLSTM with attention",
      ["Why we chose it: reports are long, about a thousand characters, and attention lets the model give more weight to the few words that point to the cause, such as corrosion or backhoe. It finished second.",
       "Settings and why: exactly the same settings as the BiGRU, so any difference comes from attention and not from tuning.",
@@ -234,10 +246,10 @@ PLAN = [
       "The lesson is that how you summarize the report mattered more than which model we picked."]),
     ("sakina", 60, "Head to head",
      ["Six runs on the test reports, ranked by macro-F1 because it gives all eight causes equal weight, so rare causes count as much as common ones.",
-      "The glowing bar is the winner: frozen BERT with mean pooling at 0.553 macro-F1 and 60.3 percent accuracy. Be honest that the top three are within 0.022 and each is a single run.",
+      "The glowing bar is the winner: frozen BERT with mean pooling at 0.553 macro-F1. Be honest that the top three are within 0.022 and each is a single run.",
       "The hatched bars use synthetic data. They did not clearly help: they lowered the macro-F1 of the BiLSTM and of BERT."]),
     ("sakina", 55, "Train the last layer",
-     ["Next, we also trained the encoder layer right below the classification head, to check whether accuracy, precision, recall or macro-F1 improve.",
+     ["Next, we also trained the encoder layer right below the classification head, to check whether precision, recall or F1 improve.",
       "So layers 1 to 11 stay frozen and layer 12 learns together with the head: about 7.1 million trained weights instead of 6,152. Layer 12 gets a small learning rate, 2e-5, so it adapts without forgetting what BERT knows.",
       "Point at the pairs: every score goes up in both experiments. Macro-F1 rises by 7.5 points with class weights and 8.8 points with synthetic reports. The frozen bars here are a rerun with the same code and seeds, so the only difference is which weights train."]),
     ("sakina", 45, "Is it luck?",

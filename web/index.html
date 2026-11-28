@@ -822,11 +822,11 @@ h2 em{color:var(--stamp)}
         <dt>Stopping</dt><dd>patience 5 · grad clip 5 · seed 42</dd>
         <dt>Input</dt><dd>up to 300 tokens</dd>
       </dl>
-      <div class="chips res"><span class="up">With synthetic data: accuracy ▲ <b class="pulse">+7.6 pts</b></span><span>macro-F1 only <b>+0.007</b></span></div>
+      <div class="chips res"><span class="up">With synthetic data: micro-F1 ▲ <b class="pulse">+7.6 pts</b></span><span>macro-F1 only <b>+0.007</b></span></div>
     </div>
     <div class="tiles" id="tiles-gru"></div>
   </div>
-<p class="how"><b>How to read this</b>Macro-F1 is the main score, from 0 to 1, and higher is better. It counts all eight causes equally. Accuracy is how many reports the model got right.</p></section>
+<p class="how"><b>How to read this</b>Macro-F1 is the main score, from 0 to 1, and higher is better. It counts all eight causes equally. Micro-F1 pools every report together, so it leans towards the common causes.</p></section>
 
 <section class="slide s-model" id="s7" style="--c:var(--lstm)">
   <p class="eyebrow"><b>3 · The models</b><i></i>Model 2 of 3</p><span class="rank" style="--c:var(--lstm)">#2</span>
@@ -858,7 +858,7 @@ h2 em{color:var(--stamp)}
       <div class="row"><i class="sw" style="background:var(--gru)"></i><div>768 numbers per report</div></div>
       <div class="row"><i class="sw" style="background:var(--bert)"></i><div>Trained: <b class="pulse">6,152</b> weights (BiLSTM: 903,688)</div></div>
       <dl class="specs" style="margin-top:.4rem"><dt>Training</dt><dd>AdamW · lr 2e-3 · batch 16</dd><dt>Stopping</dt><dd>patience 5 on val macro-F1</dd></dl>
-      <div class="chips"><span>AdamW · lr 0.002</span><span>early stopping</span></div><div class="chips res"><span class="up">Macro-F1 <b class="pulse">0.553</b></span><span class="up">Accuracy <b>60.3%</b></span></div><p class="hint">DRAG TO ROTATE · HOVER A LAYER</p>
+      <div class="chips"><span>AdamW · lr 0.002</span><span>early stopping</span></div><div class="chips res"><span class="up">Macro-F1 <b class="pulse">0.553</b></span><span class="up">Micro-F1 <b>0.603</b></span></div><p class="hint">DRAG TO ROTATE · HOVER A LAYER</p>
     </div>
   </div>
 <p class="how"><b>How to read this</b>Frozen means we do not change BERT at all. We only train the small layer on top, so there are far fewer numbers to learn.</p></section>
@@ -871,7 +871,7 @@ h2 em{color:var(--stamp)}
       <div class="seg" role="group" aria-label="Pooling method"><button aria-pressed="false" data-p="pool">pooler_output ([CLS])</button><button aria-pressed="true" data-p="bert">Mean pooling</button></div>
       <div class="pbig is-mean" id="pbig">
         <div><span class="big" id="pf">0.553</span><span class="lab" style="display:block">macro-F1</span></div>
-        <div><span class="big" id="pa">60.3%</span><span class="lab" style="display:block">accuracy</span></div>
+        <div><span class="big" id="pa">0.603</span><span class="lab" style="display:block">micro-F1</span></div>
       </div>
       <p class="delta" id="pdelta"></p>
       <p class="sub" style="max-width:26rem"></p>
@@ -886,9 +886,9 @@ h2 em{color:var(--stamp)}
   <div class="body">
     <div class="bars3d" id="bars3d"><div class="world" id="world"></div></div>
     <div class="key3">
-      <div class="seg" role="group" aria-label="Metric"><button aria-pressed="true" data-m="mf">Macro-F1</button><button aria-pressed="false" data-m="acc">Accuracy</button></div>
+      <div class="seg" role="group" aria-label="Metric"><button aria-pressed="true" data-m="mf">Macro-F1</button><button aria-pressed="false" data-m="mp">Macro-P</button><button aria-pressed="false" data-m="mr">Macro-R</button></div>
       <div class="row"><span class="sw2 solid"></span>Exp 1 · class weights<br><span class="sw2 hatch"></span>Exp 2 · oversampling</div>
-      <div class="row mute" style="font-size:.84rem">Macro-F1 gives each of the 8 causes equal weight. Micro-F1 equals accuracy in single-label classification, so we report accuracy.</div>
+      <div class="row mute" style="font-size:.84rem">Macro-F1 gives each of the 8 causes equal weight. Macro precision and recall average the same way, one value per cause.</div>
       <div class="row mute" style="font-size:.84rem">Highest validation macro-F1 was BiGRU Exp 2 (0.586). The test ranking differs, so treat the top runs as close.</div>
       <p class="hint">DRAG TO ROTATE</p>
     </div>
@@ -907,7 +907,7 @@ h2 em{color:var(--stamp)}
       <div class="xfact"><code>lr 2e-5 layer · 0.002 head</code><span>same data, split and early stopping as before</span></div>
     </div>
   </div>
-<p class="how"><b>How to read this</b>Each pair of bars is one score: soft red is frozen BERT, green is BERT with its last layer trained. Macro averages treat all eight causes equally; micro precision, recall and F1 are all equal to accuracy.</p></section>
+<p class="how"><b>How to read this</b>Each pair of bars is one score: soft red is frozen BERT, green is BERT with its last layer trained. Macro averages treat all eight causes equally; micro averages pool every report, and micro precision, recall and F1 are equal.</p></section>
 
 <section class="slide s-exp s-follow" id="fs">
   <p class="eyebrow"><b>4 · The results</b><i></i>Is it luck?</p>
@@ -983,7 +983,7 @@ h2 em{color:var(--stamp)}
     </div>
     <div class="det" id="det"></div>
   </div>
-<p class="how"><b>How to read this</b>Each cell is the F1 score for one cause; click a row for its precision and recall. The bottom rows are the averages: macro treats all eight causes equally, micro pools every report and equals accuracy.</p></section>
+<p class="how"><b>How to read this</b>Each cell is the F1 score for one cause; click a row for its precision and recall. The bottom rows are the averages: macro treats all eight causes equally, micro pools every report (micro P, R and F1 are equal).</p></section>
 
 <section class="slide s-cm" id="s12">
   <p class="eyebrow"><b>Backup</b><i></i>Where the models confuse causes</p>
@@ -1036,17 +1036,17 @@ $$('[data-img]').forEach(e=>e.src=IMG[e.dataset.img]);
 const PLAN=[
  {w:"sakina",t:20,title:"Title",say:["Introduce the project: we compared three models, a BiGRU, a BiLSTM with attention, and frozen BERT.", "Give the plan in one breath: the problem, the data, the three models, the results, and then a short game."]},
  {w:"sakina",t:45,title:"The problem",say:["Point at the pulsing numbers: San Bruno in 2010 killed 8 people and Carlsbad in 2000 killed 12.", "After every incident the operator files a written report within 30 days, and the cause is described somewhere in that text.", "Our question is whether a model can read the report and name the cause automatically."]},
- {w:"sakina",t:50,title:"The data",say:["We have 3,044 real reports from the public PHMSA incident file, and the model reads only the narrative.", "Point at the two glowing bars: equipment failure has 787 reports and incorrect operation has 165, about 4.8 times fewer.", "That is the imbalance. A model could look accurate just by guessing the common causes, so we have to handle it."]},
+ {w:"sakina",t:50,title:"The data",say:["We have 3,044 real reports from the public PHMSA incident file, and the model reads only the narrative.", "Point at the two glowing bars: equipment failure has 787 reports and incorrect operation has 165, about 4.8 times fewer.", "That is the imbalance. A model could look good just by guessing the common causes, so we have to handle it."]},
  {w:"sakina",t:40,title:"The eight causes",say:["These are the eight causes the model has to choose from. Drag the cards to read a real example of each one.", "Say that every report has exactly one of these causes, and the model must pick it from the written story alone."]},
  {w:"sakina",t:50,title:"The test",say:["We split the reports once, 70 / 15 / 15, and all three models use the same split. Point at the test block: the model never sees those reports until the end.", "The validation reports are for tuning and for stopping training early, and the test reports are used only once.", "To handle the imbalance we ran two experiments. Press the Exp 2 button and point at the blinking hatched bars: 681 synthetic reports that an AI assistant wrote from training reports only."]},
  {w:"sakina",t:45,title:"Experiment 1: class weights",say:["Why we need it: some causes have far fewer reports, so a model can ignore them and still look good.", "Experiment 1 keeps the 2,130 real training reports and changes the loss. Each cause gets a weight: the total number of reports divided by 8 times the number of reports in that cause.", "Point at the pulsing 4.8: a mistake on incorrect operation costs about 4.8 times more than a mistake on equipment failure, so the model has to pay attention to the rare causes. In code this is the weight argument of CrossEntropyLoss."]},
  {w:"sakina",t:55,title:"Experiment 2: smart oversampling",say:["Experiment 2 fixes the imbalance with data instead. We use no class weights here.", "We wrote 681 synthetic reports with language-model APIs: the Gemini API and the Groq API, which ran gpt-oss and Qwen models. Each prompt showed the model 3 real training reports of one cause and asked for a new one in the same style.", "A report was thrown away unless it was lowercase, at least 50 words, not a copy, and did not name the cause. The goal was at least 300 training reports per cause, which is the dashed line.", "Only training reports were used to write them. Validation and test stay untouched, so both experiments are tested on the same real reports."]},
- {w:"sakina",t:55,title:"BiGRU",say:["Why we chose it: it reads a report word by word in both directions, and it is simple and fast, so it is our baseline. It finished third.", "Settings and why: the FastText vectors are frozen because they already know English, including technical words. Dropout of 0.3 and early stopping on validation macro-F1 stop it from memorizing the training reports. Adam with a learning rate of 0.001 is the usual starting point for recurrent models.", "Point at the pulsing number: synthetic data raised accuracy by 7.6 points, but macro-F1 only by 0.007, so it did not really help the rare causes."]},
+ {w:"sakina",t:55,title:"BiGRU",say:["Why we chose it: it reads a report word by word in both directions, and it is simple and fast, so it is our baseline. It finished third.", "Settings and why: the FastText vectors are frozen because they already know English, including technical words. Dropout of 0.3 and early stopping on validation macro-F1 stop it from memorizing the training reports. Adam with a learning rate of 0.001 is the usual starting point for recurrent models.", "Point at the pulsing number: synthetic data raised micro-F1 by 7.6 points, but macro-F1 only by 0.007, so it did not really help the rare causes."]},
  {w:"sakina",t:55,title:"BiLSTM with attention",say:["Why we chose it: reports are long, about a thousand characters, and attention lets the model give more weight to the few words that point to the cause, such as corrosion or backhoe. It finished second.", "Settings and why: exactly the same settings as the BiGRU, so any difference comes from attention and not from tuning.", "The brighter run is Experiment 1, and the fainter one is Experiment 2. Synthetic data lowered its macro-F1 by 0.067. Point at 0.729: the best corrosion score of any run."]},
  {w:"sakina",t:55,title:"Frozen BERT",say:["Why we chose it: BERT has already read a huge amount of English, so we only train a small layer on top. It finished first.", "Point at the pulsing 6,152: that is all that is trained, against 903,688 in the BiLSTM. With only 3,044 reports, training a small layer is safer than retraining 110 million weights, and it is fast.", "Why the learning rate is higher: only the small layer is learning, so 0.002 is fine. Training stopped early on validation macro-F1, like the other models."]},
  {w:"sakina",t:50,title:"The pooling choice",say:["This was the choice that mattered most. Our first plan used the [CLS] token as the summary of the report, and it scored 0.305 macro-F1.", "Click Mean pooling: averaging every token gives 0.553. Point at the pulsing plus 0.248, with the same model, head and data.", "The lesson is that how you summarize the report mattered more than which model we picked."]},
- {w:"sakina",t:60,title:"Head to head",say:["Six runs on the test reports, ranked by macro-F1 because it gives all eight causes equal weight, so rare causes count as much as common ones.", "The glowing bar is the winner: frozen BERT with mean pooling at 0.553 macro-F1 and 60.3 percent accuracy. Be honest that the top three are within 0.022 and each is a single run.", "The hatched bars use synthetic data. They did not clearly help: they lowered the macro-F1 of the BiLSTM and of BERT."]},
- {w:"sakina",t:55,title:"Train the last layer",say:["Next, we also trained the encoder layer right below the classification head, to check whether accuracy, precision, recall or macro-F1 improve.", "So layers 1 to 11 stay frozen and layer 12 learns together with the head: about 7.1 million trained weights instead of 6,152. Layer 12 gets a small learning rate, 2e-5, so it adapts without forgetting what BERT knows.", "Point at the pairs: every score goes up in both experiments. Macro-F1 rises by 7.5 points with class weights and 8.8 points with synthetic reports. The frozen bars here are a rerun with the same code and seeds, so the only difference is which weights train."]},
+ {w:"sakina",t:60,title:"Head to head",say:["Six runs on the test reports, ranked by macro-F1 because it gives all eight causes equal weight, so rare causes count as much as common ones.", "The glowing bar is the winner: frozen BERT with mean pooling at 0.553 macro-F1. Be honest that the top three are within 0.022 and each is a single run.", "The hatched bars use synthetic data. They did not clearly help: they lowered the macro-F1 of the BiLSTM and of BERT."]},
+ {w:"sakina",t:55,title:"Train the last layer",say:["Next, we also trained the encoder layer right below the classification head, to check whether precision, recall or F1 improve.", "So layers 1 to 11 stay frozen and layer 12 learns together with the head: about 7.1 million trained weights instead of 6,152. Layer 12 gets a small learning rate, 2e-5, so it adapts without forgetting what BERT knows.", "Point at the pairs: every score goes up in both experiments. Macro-F1 rises by 7.5 points with class weights and 8.8 points with synthetic reports. The frozen bars here are a rerun with the same code and seeds, so the only difference is which weights train."]},
  {w:"sakina",t:45,title:"Is it luck?",say:["A single run can be lucky, so we repeated both versions with three random seeds.", "Point at 6 out of 6: training the last layer won every time, and its weakest run still beats frozen BERT's best run. The gap, 7 to 9 points, is far bigger than the run-to-run spread of 1 to 2 points.", "The lesson: letting the top of BERT adapt to pipeline language helps, even with only 2,130 training reports. Training loss fell close to zero in Experiment 2, so it does overfit, which is why we keep early stopping and the small learning rate."]},
  {w:"sakina",t:40,title:"Beat the model",say:["Ask everyone to take out their phones and scan the code.", "Say why we play: we want to see how hard this task is for a person, because that tells us whether our model's score is good.", "The report comes from the test set, so the model has never seen it. Watch the pulsing counter, and move on when it stops growing."]},
  {w:"sakina",t:80,title:"Crowd vs model",say:["Press V or click Reveal. The glowing row is the correct answer, and the blinking M is the model's answer.", "Whatever the result, tie it back to the findings: if people disagree, the labels are ambiguous, and that limits every model, not just ours.", "One report is only an illustration, not evidence. Press Shift+X afterwards to wipe the votes."]},
@@ -1208,7 +1208,7 @@ arch('#arch-gru',[{t:'Narrative',s:'up to 300 tokens'},{t:'FastText',s:'300-d ·
 arch('#arch-lstm',[{t:'Narrative',s:'up to 300 tokens'},{t:'FastText',s:'300-d · frozen',k:'frozen'},{t:'Bidirectional LSTM',pair:['LSTM  forward →','LSTM  ← backward'],s:'2 layers · 128 per direction',k:'train'},{t:'Additive attention',s:'weights every word',k:'key'},{t:'Dropout 0.3 + Linear',s:'256 → 8',k:'train'},{t:'Cause',s:'8 classes'}],'var(--lstm)');
 function tiles(id,m,c){
   const r1=MM[m].runs['1'],r2=MM[m].runs['2'];
-  $(id).innerHTML=[['Exp 1 · class weights',r1],['Exp 2 · oversampling',r2]].map(([l,r])=>`<div class="tile" style="--c:${c}"><span class="lab">${l}</span><div class="nums"><div><span class="big">${f3(r.mf)}</span><small>MACRO-F1</small></div><div><span class="big">${(r.acc*100).toFixed(1)}%</span><small>ACCURACY</small></div></div></div>`).join('')+`<p class="credit">Test set, 458 narratives. Best validation macro-F1: ${f3(r1.val)} (Exp 1), ${f3(r2.val)} (Exp 2).</p>`;
+  $(id).innerHTML=[['Exp 1 · class weights',r1],['Exp 2 · oversampling',r2]].map(([l,r])=>`<div class="tile" style="--c:${c}"><span class="lab">${l}</span><div class="nums"><div><span class="big">${f3(r.mf)}</span><small>MACRO-F1</small></div><div><span class="big">${f3(r.acc)}</span><small>MICRO-F1</small></div></div></div>`).join('')+`<p class="credit">Test set, 458 narratives. Best validation macro-F1: ${f3(r1.val)} (Exp 1), ${f3(r2.val)} (Exp 2).</p>`;
 }
 tiles('#tiles-gru','gru','var(--gru)'); tiles('#tiles-lstm','lstm','var(--lstm)');
 
@@ -1231,7 +1231,7 @@ tiles('#tiles-gru','gru','var(--gru)'); tiles('#tiles-lstm','lstm','var(--lstm)'
   box.innerHTML=NAMES.map(n=>`<div class="pc"><span>${n}</span><div class="track"><div class="fill"></div><div class="ghost"></div></div><span class="v"></span></div>`).join('');
   function draw(){
     const a=MM[sel].runs['1'], o=MM[sel==='bert'?'pool':'bert'].runs['1'];
-    $('#pf').textContent=f3(a.mf);$('#pa').textContent=pct(a.acc);
+    $('#pf').textContent=f3(a.mf);$('#pa').textContent=f3(a.acc);
     $('#pbig').className='pbig '+(sel==='bert'?'is-mean':'is-pool');
     const d=MM.bert.runs['1'].mf-MM.pool.runs['1'].mf;
     $('#pdelta').innerHTML=sel==='bert'?`<b>+${f3(d)}</b> macro-F1`:`This was our first design.`;
@@ -1259,7 +1259,7 @@ tiles('#tiles-gru','gru','var(--gru)'); tiles('#tiles-lstm','lstm','var(--lstm)'
     const vals=[];$$('.bar',world).forEach(b=>vals.push({b,v:MM[b.dataset.id].runs[b.dataset.e][metric]}));
     const top=[...vals].sort((a,b)=>b.v-a.v).slice(0,3);
     const maxv=0.65, H=11.5;
-    vals.forEach(({b,v})=>{b.style.height=(v/maxv*H)+'rem';$('.val',b).textContent=metric==='mf'?f3(v):(v*100).toFixed(1)+'%';const r=top.findIndex(t=>t.b===b);const rk=$('.rk',b);rk.hidden=r<0;rk.textContent=r+1;rk.classList.toggle('first',r===0);b.classList.toggle('winbar',r===0)});
+    vals.forEach(({b,v})=>{b.style.height=(v/maxv*H)+'rem';$('.val',b).textContent=f3(v);const r=top.findIndex(t=>t.b===b);const rk=$('.rk',b);rk.hidden=r<0;rk.textContent=r+1;rk.classList.toggle('first',r===0);b.classList.toggle('winbar',r===0)});
   }
   function pose(){world.style.setProperty('--rx',rx+'deg');world.style.setProperty('--ry',ry+'deg')}
   pose(); build();
